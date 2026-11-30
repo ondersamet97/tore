@@ -1,10 +1,17 @@
 <h1 align="center">töre</h1>
 
-<p align="center"><strong>A place where you can discuss the topics that interest you with people who share those interests.</strong></p>
+<p align="center"><strong>Find reliable sources while you create.</strong></p>
 
 <p align="center">
-  Today, töre works as an open-source, local notebook. It keeps the decisions, views and open questions<br>
-  from your conversations with AI together with their sources. The discussion app is in development.
+  Use töre as a reliable assistant. Every piece of information from töre comes with its source,<br>
+  its quote and its objection status.<br>
+  <em>Planned: an invite-only trial for people who create content in Turkish starts on 15 December 2026.</em>
+</p>
+
+<p align="center">
+  Today, töre is an open-source local notebook with an MCP server (preview). It keeps the decisions,<br>
+  opinions and open questions from your AI conversations together with their sources. When a connected<br>
+  AI proposes a decision, it must show a quote and a source; otherwise the proposal is rejected.
 </p>
 
 <p align="center">
