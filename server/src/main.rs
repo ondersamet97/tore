@@ -35,9 +35,14 @@ async fn run() -> Result<(), String> {
         // Synchronous stdio loop; no HTTP server, no lock, no writes.
         return mcp::run(&args[1..]);
     }
+    if args.first().map(String::as_str) == Some("ag") {
+        // Shared network only: no private archive, no local token, no private routes.
+        // Off loopback, network::run requires an explicit HTTPS origin and TLS files.
+        return network::run(args[1..].to_vec(), None).await;
+    }
     if args == ["--help"] {
         println!(
-            "Töre 0.19.0 — Konuya Geri Dön: --archive MUTLAK_KLASÖR --data MUTLAK_KLASÖR [--listen 127.0.0.1:0] [--open]\n{}",
+            "Töre 0.20.0 — Konuya Geri Dön: --archive MUTLAK_KLASÖR --data MUTLAK_KLASÖR [--listen 127.0.0.1:0] [--open]\nPaylaşılan ağ: tore-server ag --help\n{}",
             mcp::help()
         );
         return Ok(());

@@ -150,6 +150,11 @@ struct Data {
     lifecycle_events: Vec<Envelope>,
     #[serde(default)]
     founder: Option<String>,
+    /// Quick-choice decks (founder-written yes/no statements) and members' signed choices.
+    #[serde(default)]
+    decks: BTreeMap<String, Value>,
+    #[serde(default)]
+    votes: BTreeMap<String, Value>,
 }
 impl Default for Data {
     fn default() -> Self {
@@ -167,6 +172,8 @@ impl Default for Data {
             revoked_keys: BTreeSet::new(),
             lifecycle_events: vec![],
             founder: None,
+            decks: BTreeMap::new(),
+            votes: BTreeMap::new(),
         }
     }
 }
@@ -360,6 +367,36 @@ fn lifecycle(d: &mut Data, e: &Event, env: &Envelope) -> Result<()> {
                 &format!("tore:key-recover:v1\n{target}\n{new_key}\n{}", e.id),
             )?;
             rotate(d, target, new_key)?;
+            // A recovery key opens the account once; a new reset needs a new key.
+            if let Some(person) = d.people.get_mut(target).and_then(Value::as_object_mut) {
+                person.remove("recoveryPublicKey");
+            }
+        }
+        "admin_set_recovery_key" => {
+            // The founder's reset: a one-time recovery key for a member who forgot the
+            // password. The private half travels only in the link the founder sends.
+            fields(p, &["targetId", "recoveryPublicKey", "recoverySignature"])?;
+            if d.people
+                .get(actor)
+                .is_none_or(|person| person["admin"] != true)
+            {
+                return Err(denied("Hesap sıfırlama yalnız ağ yöneticisinde açık."));
+            }
+            let target = string(p, "targetId")?;
+            if d.people
+                .get(target)
+                .is_none_or(|person| person["suspended"] == true)
+            {
+                return Err(bad("Etkin bir üye seçin."));
+            }
+            let key = string(p, "recoveryPublicKey")?;
+            unused_key(d, key)?;
+            proof(
+                key,
+                string(p, "recoverySignature")?,
+                &format!("tore:recovery-admin:v1\n{target}\n{}", e.id),
+            )?;
+            d.people.get_mut(target).unwrap()["recoveryPublicKey"] = json!(key);
         }
         "transfer_admin" => {
             fields(p, &["targetId"])?;
@@ -439,6 +476,14 @@ fn protect_replay(d: &mut Data) -> std::result::Result<(), String> {
             .ok_or("Karşılaştırma geçmişi eksik.")?
         {
             add(&version["event"])?;
+        }
+    }
+    for deck in d.decks.values() {
+        add(&deck["event"])?;
+    }
+    for vote in d.votes.values() {
+        for h in vote["history"].as_array().ok_or("Seçim geçmişi eksik.")? {
+            add(&h["event"])?;
         }
     }
     for event in &d.lifecycle_events {
@@ -755,6 +800,44 @@ fn validate_data(d: &Data) -> std::result::Result<(), String> {
         raw.as_object_mut().unwrap().remove("owner");
         tore_core::validate_follow_json(&raw.to_string()).map_err(|e| invalid(&e))?;
     }
+    for (id, deck) in &d.decks {
+        let signed = Envelope {
+            event: string(deck, "event").map_err(|e| e.1)?.into(),
+            signature: string(deck, "signature").map_err(|e| e.1)?.into(),
+        };
+        let event = verify(&signed, false).map_err(|e| e.1)?;
+        if deck["id"] != *id
+            || event.action != "create_deck"
+            || canonical(d, &event.author) != deck["author"].as_str().unwrap_or("")
+            || event.payload["items"] != deck["items"]
+        {
+            return Err(invalid("deste imzalı metinle uyuşmuyor"));
+        }
+    }
+    for vote in d.votes.values() {
+        let history = vote["history"]
+            .as_array()
+            .filter(|h| !h.is_empty())
+            .ok_or_else(|| invalid("seçim geçmişi"))?;
+        for h in history {
+            let signed = Envelope {
+                event: string(h, "event").map_err(|e| e.1)?.into(),
+                signature: string(h, "signature").map_err(|e| e.1)?.into(),
+            };
+            let event = verify(&signed, false).map_err(|e| e.1)?;
+            if event.action != "vote"
+                || canonical(d, &event.author) != vote["author"].as_str().unwrap_or("")
+                || event.payload["choice"] != h["choice"]
+            {
+                return Err(invalid("seçim imzalı metinle uyuşmuyor"));
+            }
+        }
+        if !d.decks.contains_key(vote["deckId"].as_str().unwrap_or(""))
+            || history.last().unwrap()["choice"] != vote["choice"]
+        {
+            return Err(invalid("seçim kaydı"));
+        }
+    }
     Ok(())
 }
 fn atomic(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
@@ -837,6 +920,8 @@ fn import_network(d: &mut Data, bundle: &Value, env: &Envelope) -> Result<()> {
         || !d.replies.is_empty()
         || !d.comparisons.is_empty()
         || !d.follows.is_empty()
+        || !d.decks.is_empty()
+        || !d.votes.is_empty()
         || !d.lifecycle_events.is_empty()
     {
         return Err(conflict(
@@ -934,6 +1019,77 @@ fn notify(d: &mut Data, pid: &str, actor: &str, kind: &str, reply_id: Option<&st
 }
 fn public_person(p: &Value) -> Value {
     json!({"id":p["id"],"name":p["name"],"bio":p["bio"],"admin":p["admin"],"suspended":p["suspended"] == true,"recoveryPublicKey":p["recoveryPublicKey"]})
+}
+/// Decks with group percentages only: nobody sees who chose what. A percentage appears
+/// once five people have answered, and the number of answers is not sent, so a single
+/// choice is hard to read off the number.
+fn deck_summary(d: &Data, me: &str) -> (Vec<Value>, Value) {
+    let mut decks: Vec<&Value> = d.decks.values().collect();
+    decks.sort_by(|a, b| b["createdAt"].as_str().cmp(&a["createdAt"].as_str()));
+    let out = decks
+        .iter()
+        .map(|deck| {
+            let id = deck["id"].as_str().unwrap_or("");
+            let items: Vec<Value> = deck["items"]
+                .as_array()
+                .map(|a| a.as_slice())
+                .unwrap_or(&[])
+                .iter()
+                .enumerate()
+                .map(|(i, text)| {
+                    let prefix = format!("{id}:{i}:");
+                    let (mut yes, mut total) = (0u64, 0u64);
+                    for (k, v) in d.votes.range(prefix.clone()..) {
+                        if !k.starts_with(&prefix) {
+                            break;
+                        }
+                        total += 1;
+                        if v["choice"] == "yes" {
+                            yes += 1;
+                        }
+                    }
+                    let mine = d.votes.get(&format!("{prefix}{me}")).map(|v| v["choice"].clone());
+                    let pct = (total >= 5).then(|| (yes * 100 + total / 2) / total);
+                    json!({"text":text,"yesPct":pct,"mine":mine})
+                })
+                .collect();
+            json!({"id":id,"title":deck["title"],"createdAt":deck["createdAt"],"items":items})
+        })
+        .collect();
+    // Closest member: share of the same answers over at least five statements both answered.
+    let mut mine: BTreeMap<(&str, u64), &Value> = BTreeMap::new();
+    let mut others: BTreeMap<&str, Vec<(&str, u64, &Value)>> = BTreeMap::new();
+    for v in d.votes.values() {
+        let key = (v["deckId"].as_str().unwrap_or(""), v["item"].as_u64().unwrap_or(0));
+        let who = v["author"].as_str().unwrap_or("");
+        if who == me {
+            mine.insert(key, &v["choice"]);
+        } else {
+            others.entry(who).or_default().push((key.0, key.1, &v["choice"]));
+        }
+    }
+    let mut best: Option<(u64, u64, &str)> = None;
+    let mut qualified = 0;
+    for (who, list) in others {
+        let shared: Vec<bool> = list
+            .iter()
+            .filter_map(|(deck, item, c)| mine.get(&(*deck, *item)).map(|m| m == c))
+            .collect();
+        if shared.len() < 5 || d.people.get(who).is_none_or(|p| p["suspended"] == true) {
+            continue;
+        }
+        qualified += 1;
+        let pct = (shared.iter().filter(|s| **s).count() as u64 * 100) / shared.len() as u64;
+        if best.is_none_or(|(b, n, _)| (pct, shared.len() as u64) > (b, n)) {
+            best = Some((pct, shared.len() as u64, who));
+        }
+    }
+    // No name: a named match would reveal that person's choices. With fewer than three
+    // comparable people even the number would say too much about one person.
+    let similar = best
+        .filter(|_| qualified >= 3)
+        .map_or(Value::Null, |(pct, n, _)| json!({"pct":pct,"shared":n}));
+    (out, similar)
 }
 fn snapshot(d: &Data, e: &Event) -> Result<Value> {
     let f = &e.payload;
@@ -1035,8 +1191,9 @@ fn snapshot(d: &Data, e: &Event) -> Result<Value> {
         .filter(|n| n["owner"] == e.author)
         .take(500)
         .collect();
+    let (decks, similar) = deck_summary(d, &e.author);
     Ok(
-        json!({"me":public_person(&d.people[&e.author]),"people":d.people.values().map(public_person).collect::<Vec<_>>(),"posts":posts,"replies":replies,"comparisons":comparisons,"follows":follows,"notifications":notifications,"feedIds":ids,"pagination":{"page":page,"pageSize":page_size,"total":total,"hasMore":page * page_size < total as u64}}),
+        json!({"decks":decks,"similar":similar,"me":public_person(&d.people[&e.author]),"people":d.people.values().map(public_person).collect::<Vec<_>>(),"posts":posts,"replies":replies,"comparisons":comparisons,"follows":follows,"notifications":notifications,"feedIds":ids,"pagination":{"page":page,"pageSize":page_size,"total":total,"hasMore":page * page_size < total as u64}}),
     )
 }
 fn validate_post(p: &Value) -> Result<Value> {
@@ -1173,7 +1330,12 @@ fn apply(d: &mut Data, e: &Event, env: &Envelope) -> Result<Value> {
             }
             d.people.insert(author.clone(),json!({"id":author,"name":p["name"],"bio":p["bio"],"admin":admin,"profileEvent":env}));
         }
-        "rotate_key" | "set_recovery_key" | "recover_key" | "transfer_admin" | "suspend_member" => {
+        "rotate_key"
+        | "set_recovery_key"
+        | "recover_key"
+        | "admin_set_recovery_key"
+        | "transfer_admin"
+        | "suspend_member" => {
             lifecycle(d, e, env)?
         }
         "profile" => {
@@ -1190,6 +1352,9 @@ fn apply(d: &mut Data, e: &Event, env: &Envelope) -> Result<Value> {
             if d.people[author]["admin"] != true {
                 return Err(denied("Davet oluşturma yalnız ağ kurucusunda açık."));
             }
+            let now = Utc::now().timestamp();
+            d.invites
+                .retain(|_, inv| inv["expiresAt"].as_i64().unwrap_or(0) >= now);
             if d.invites.len() >= 100 {
                 return Err(bad("En fazla 100 etkin davet olabilir."));
             }
@@ -1199,6 +1364,52 @@ fn apply(d: &mut Data, e: &Event, env: &Envelope) -> Result<Value> {
                 json!({"label":p["label"],"expiresAt":Utc::now().timestamp()+604800}),
             );
             return Ok(json!({"ok":true,"code":code}));
+        }
+        "create_deck" => {
+            fields(p, &["title", "items"])?;
+            text(p, "title", 1, 120)?;
+            if d.people[author]["admin"] != true {
+                return Err(denied("Deste oluşturma yalnız ağ kurucusunda açık."));
+            }
+            let items = p["items"]
+                .as_array()
+                .filter(|a| !a.is_empty() && a.len() <= 30)
+                .ok_or_else(|| bad("Destede 1–30 cümle olmalı."))?;
+            for item in items {
+                let t = item.as_str().ok_or_else(|| bad("Cümleler metin olmalı."))?;
+                if t.trim().is_empty() || t.chars().count() > 200 || t.chars().any(char::is_control) {
+                    return Err(bad("Her cümle 1–200 karakter olmalı, tek satır."));
+                }
+            }
+            if d.decks.contains_key(id) {
+                return Err(conflict("Bu deste kimliği zaten var."));
+            }
+            if d.decks.len() >= 500 {
+                return Err(bad("Bu prototipte en fazla 500 deste saklanabilir."));
+            }
+            d.decks.insert(id.clone(), json!({"id":id,"author":author,"title":p["title"],"items":p["items"],"createdAt":e.issued_at,"event":env.event,"signature":env.signature}));
+        }
+        "vote" => {
+            fields(p, &["deckId", "item", "choice"])?;
+            let deck_id = string(p, "deckId")?;
+            let deck = d.decks.get(deck_id).ok_or_else(|| bad("Deste bulunamadı."))?;
+            let n = deck["items"].as_array().map_or(0, Vec::len) as u64;
+            let item = p["item"]
+                .as_u64()
+                .filter(|i| *i < n)
+                .ok_or_else(|| bad("Cümle bulunamadı."))?;
+            let choice = string(p, "choice")?;
+            if !["yes", "no"].contains(&choice) {
+                return Err(bad("Seçim yalnız evet ya da hayır olabilir."));
+            }
+            let entry = d
+                .votes
+                .entry(format!("{deck_id}:{item}:{author}"))
+                .or_insert_with(|| json!({"deckId":deck_id,"item":item,"author":author,"choice":null,"history":[]}));
+            if entry["choice"] != choice {
+                entry["choice"] = json!(choice);
+                entry["history"].as_array_mut().unwrap().push(json!({"choice":choice,"createdAt":e.issued_at,"event":env.event,"signature":env.signature}));
+            }
         }
         "create_post" => {
             if d.posts.contains_key(id) {
@@ -1574,14 +1785,19 @@ fn import(d: &mut Data, b: &Value, author: &str, signer_key: &str) -> Result<()>
 }
 async fn event(
     State(app): State<App>,
+    uri: axum::http::Uri,
     headers: HeaderMap,
     Json(env): Json<Envelope>,
 ) -> Result<Json<Value>> {
     // No cookies or ambient authority. Host/Origin guards also reject DNS rebinding and cross-site requests.
     let expected =
         axum::http::Uri::try_from(&app.origin).map_err(|_| bad("Sunucu adresi bozuk."))?;
-    if headers.get("host").and_then(|h| h.to_str().ok()) != expected.authority().map(|a| a.as_str())
-    {
+    // HTTP/1.1 names the server in the Host header; HTTP/2 (browsers over HTTPS) in :authority.
+    let host = headers
+        .get("host")
+        .and_then(|h| h.to_str().ok())
+        .or_else(|| uri.authority().map(|a| a.as_str()));
+    if host != expected.authority().map(|a| a.as_str()) {
         return Err(denied("Sunucu adresi uyuşmuyor."));
     }
     if let Some(origin) = headers.get("origin") {
@@ -1778,7 +1994,7 @@ pub async fn run(
             }
             "--help" => {
                 println!(
-                    "Töre 0.10.0\n--data KLASÖR --listen 127.0.0.1:4317\nLAN için: --listen IP:PORT --origin https://ADRES:PORT --tls-cert sertifika.pem --tls-key anahtar.pem\n--recover yalnız doğrulanmış önceki ağ kaydından açık kurtarma yapar."
+                    "töre paylaşılan ağ: tore-server ag --data KLASÖR --listen 127.0.0.1:4317\nİnternet ya da LAN için: --listen IP:PORT --origin https://ADRES:PORT --tls-cert sertifika.pem --tls-key anahtar.pem\n--recover yalnız doğrulanmış önceki ağ kaydından açık kurtarma yapar."
                 );
                 return Ok(());
             }
@@ -1890,7 +2106,8 @@ pub async fn run(
             "/",
             get(move || async move {
                 // 0.18: the private app opens on the thought map canvas.
-                crate::assets::asset(if private { "harita" } else { "index.html" })
+                // Shared network: phones open the one-screen feed; the full app stays at /ag.
+                crate::assets::asset(if private { "harita" } else { "akis" })
             }),
         )
         .route("/arsiv", get(|| async { crate::assets::asset("private") }))
@@ -2039,5 +2256,105 @@ mod tests {
         ));
         traffic.rates.get_mut(&e.author).unwrap().0 -= 61;
         assert!(traffic.check(&e).is_ok());
+    }
+
+    fn deck_with_votes(voters: usize) -> Data {
+        let mut d = Data::default();
+        let items: Vec<Value> = (0..6).map(|i| json!(format!("Sentetik cümle {i}"))).collect();
+        d.decks.insert("deck".into(), json!({"id":"deck","title":"Sentetik","items":items}));
+        for v in 0..voters {
+            let who = format!("kisi{v}");
+            d.people.insert(who.clone(), json!({"id":who,"name":format!("Sentetik {v}")}));
+            for i in 0..6u64 {
+                d.votes.insert(
+                    format!("deck:{i}:{who}"),
+                    json!({"deckId":"deck","item":i,"author":who,"choice":if v % 2 == 0 {"yes"} else {"no"}}),
+                );
+            }
+        }
+        d
+    }
+
+    #[test]
+    fn deck_results_name_nobody_and_hide_small_counts() {
+        let (decks, similar) = deck_summary(&deck_with_votes(4), "kisi0");
+        let item = &decks[0]["items"][0];
+        assert!(item["yesPct"].is_null(), "four answers must not show a percentage");
+        assert!(item.get("answered").is_none(), "the number of answers is not sent");
+        assert_eq!(item["mine"], "yes");
+        assert!(similar.get("name").is_none());
+
+        let (decks, similar) = deck_summary(&deck_with_votes(6), "kisi0");
+        assert_eq!(decks[0]["items"][0]["yesPct"], 50);
+        assert_eq!(similar["pct"], 100);
+        assert!(similar.get("name").is_none(), "a match never names the person");
+        assert!(!similar.to_string().contains("Sentetik"));
+    }
+
+    struct TestKey(ed25519_dalek::SigningKey);
+    impl TestKey {
+        fn new(seed: u8) -> Self {
+            Self(ed25519_dalek::SigningKey::from_bytes(&[seed; 32]))
+        }
+        fn id(&self) -> String {
+            URL_SAFE_NO_PAD.encode(self.0.verifying_key().to_bytes())
+        }
+        fn sign(&self, message: &str) -> String {
+            use ed25519_dalek::Signer;
+            STANDARD.encode(self.0.sign(message.as_bytes()).to_bytes())
+        }
+        fn event(&self, id: &str, action: &str, payload: Value) -> (Event, Envelope) {
+            let event = json!({"version":1,"id":id,"author":self.id(),"issuedAt":now(),"action":action,"payload":payload}).to_string();
+            let env = Envelope { signature: self.sign(&event), event };
+            (verify(&env, true).map_err(|e| e.1).unwrap(), env)
+        }
+    }
+
+    fn founder_and_member() -> (Data, TestKey, TestKey) {
+        let (founder, member) = (TestKey::new(1), TestKey::new(2));
+        let mut d = Data::default();
+        for (key, admin) in [(&founder, true), (&member, false)] {
+            d.people.insert(key.id(), json!({"id":key.id(),"name":"Sentetik","admin":admin}));
+        }
+        d.founder = Some(founder.id());
+        (d, founder, member)
+    }
+
+    fn founder_reset(d: &mut Data, by: &TestKey, target: &str, recovery: &TestKey, id: &str) -> Result<()> {
+        let proof = recovery.sign(&format!("tore:recovery-admin:v1\n{target}\n{id}"));
+        let (e, env) = by.event(id, "admin_set_recovery_key", json!({"targetId":target,"recoveryPublicKey":recovery.id(),"recoverySignature":proof}));
+        lifecycle(d, &e, &env)
+    }
+
+    fn recover(d: &mut Data, recovery: &TestKey, target: &str, new_key: &TestKey, id: &str) -> Result<()> {
+        let proof = new_key.sign(&format!("tore:key-recover:v1\n{target}\n{}\n{id}", new_key.id()));
+        let (mut e, env) = recovery.event(id, "recover_key", json!({"targetId":target,"newPublicKey":new_key.id(),"newKeySignature":proof}));
+        e.author = target.to_owned();
+        lifecycle(d, &e, &env)
+    }
+
+    #[test]
+    fn founder_reset_opens_the_same_account_once_with_a_new_password() {
+        let (mut d, founder, member) = founder_and_member();
+        let (recovery, new_key) = (TestKey::new(3), TestKey::new(4));
+        let target = member.id();
+        founder_reset(&mut d, &founder, &target, &recovery, "00000000-0000-4000-8000-000000000001").map_err(|e| e.1).unwrap();
+        recover(&mut d, &recovery, &target, &new_key, "00000000-0000-4000-8000-000000000002").map_err(|e| e.1).unwrap();
+
+        assert_eq!(canonical(&d, &new_key.id()), target, "new password, same account");
+        assert!(d.revoked_keys.contains(&target), "the forgotten key stops working");
+        assert!(d.people[&target].get("recoveryPublicKey").is_none(), "the reset link is used up");
+        validate_lifecycle(&d).unwrap();
+
+        let again = recover(&mut d, &recovery, &target, &TestKey::new(5), "00000000-0000-4000-8000-000000000003");
+        assert!(again.is_err(), "a used reset link cannot open the account again");
+    }
+
+    #[test]
+    fn only_the_founder_can_reset_an_account() {
+        let (mut d, founder, member) = founder_and_member();
+        let result = founder_reset(&mut d, &member, &founder.id(), &TestKey::new(3), "00000000-0000-4000-8000-000000000004");
+        assert!(result.is_err());
+        assert!(d.people[&founder.id()].get("recoveryPublicKey").is_none());
     }
 }

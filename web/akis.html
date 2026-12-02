@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0f1420">
+<title>töre</title>
+<link rel="stylesheet" href="/akis.css">
+<script type="module" src="/akis.js"></script>
+</head>
+<body>
+<header class="bar"><span class="brand">töre</span><span class="row"><button id="invite-open" class="link" hidden>Arkadaş davet et</button><button id="reset-open" class="link" hidden>Şifre sıfırla</button><button id="logout" class="link" hidden>Çıkış</button></span></header>
+<p id="status" class="status" role="status" aria-live="polite" hidden></p>
+
+<main>
+<section id="view-loading"><p class="muted">Açılıyor…</p></section>
+
+<section id="view-login" hidden>
+  <h1>Giriş</h1>
+  <form id="login-form" method="post" action="/">
+    <label for="login-user">Kullanıcı adı</label>
+    <input id="login-user" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="80" required>
+    <label for="login-pass">Şifre</label>
+    <input id="login-pass" name="password" type="password" autocomplete="current-password" minlength="8" required>
+    <button class="primary" type="submit">Gir</button>
+  </form>
+  <p class="small muted">Hesabın yoksa sana gönderilen davet bağlantısını aç.</p>
+  <details class="key-login"><summary class="small muted">Anahtar dosyam var</summary>
+    <form id="key-form">
+      <label for="key-file" class="small">Anahtar dosyası</label><input id="key-file" type="file" accept=".json,application/json" required>
+      <label for="key-pass" class="small">Parola</label><input id="key-pass" type="password" autocomplete="off" required>
+      <button class="primary" type="submit">Gir</button>
+    </form>
+  </details>
+</section>
+
+<section id="view-join" hidden>
+  <h1>Hoş geldin.</h1>
+  <form id="join-form" method="post" action="/">
+    <label for="join-name">Görünen ad</label>
+    <input id="join-name" name="nickname" autocomplete="off" maxlength="80" required>
+    <p class="small muted">Herkes seni bu adla görür. Gerçek adın ya da bir takma ad olabilir.</p>
+    <label for="join-user">Kullanıcı adı</label>
+    <input id="join-user" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="80" required>
+    <label for="join-pass">Şifre</label>
+    <input id="join-pass" name="password" type="password" autocomplete="new-password" minlength="8" required>
+    <p class="small muted">Kullanıcı adı yalnız giriş içindir, kimse görmez. Şifre en az 8 karakter. Chrome kaydetmeyi önerince kabul et; başka cihazdan aynı bilgilerle girersin.</p>
+    <button class="primary" type="submit">Katıl</button>
+  </form>
+  <p class="small muted">Şifreni unutursan ağı yöneten kişiye yaz: sana yeni şifre belirleyeceğin bir bağlantı gönderir. Hesabın ve yazıların kalır; şifreni kimse görmez.</p>
+  <p class="small muted">Kimin ne seçtiğini üyeler göremez; yalnız grubun yüzdelerini görürler. Ağı yöneten kişi sunucudaki kayıtta kimin ne seçtiğini görebilir.</p>
+  <p class="small"><button id="show-login" class="link" type="button">Hesabım var, giriş yap</button></p>
+</section>
+
+<section id="view-reset" hidden>
+  <h1>Yeni şifre</h1>
+  <p class="muted">Hesabın, yazıların ve seçimlerin aynen kalır. Yeni bir kullanıcı adı ve şifre seç.</p>
+  <form id="reset-form" method="post" action="/">
+    <label for="reset-user">Kullanıcı adı</label>
+    <input id="reset-user" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="80" required>
+    <label for="reset-pass">Yeni şifre</label>
+    <input id="reset-pass" name="password" type="password" autocomplete="new-password" minlength="8" required>
+    <p class="small muted">Şifre en az 8 karakter. Bu bağlantı tek kullanımlıktır.</p>
+    <button class="primary" type="submit">Kaydet</button>
+  </form>
+</section>
+
+<section id="view-feed" hidden>
+  <div class="tabs" role="tablist">
+    <button id="tab-akis" role="tab" aria-selected="true" type="button">Akış</button>
+    <button id="tab-secim" role="tab" aria-selected="false" type="button">Hızlı seçim</button>
+  </div>
+
+  <div id="pane-akis">
+    <div id="pinned"></div>
+    <form id="compose" class="compose">
+      <label for="compose-text" class="sr">Yeni yazı</label>
+      <textarea id="compose-text" rows="3" maxlength="1000" placeholder="Ne düşünüyorsun?" required></textarea>
+      <div class="row between"><label class="check admin-only" hidden><input id="compose-question" type="checkbox"> Günün sorusu olarak sabitle</label><button class="primary" type="submit">Paylaş</button></div>
+    </form>
+    <div id="feed"></div>
+  </div>
+
+  <div id="pane-secim" hidden>
+    <div id="deck-list-wrap">
+      <p class="muted small">Cümleleri sağa kaydır: Evet. Sola kaydır: Hayır. Kimin ne seçtiği görünmez, yalnız grubun yüzdeleri görünür.</p>
+      <div id="deck-list"></div>
+      <details class="admin-only new-deck" hidden><summary>Yeni deste</summary>
+        <form id="deck-form">
+          <label for="deck-name">Deste adı</label><input id="deck-name" maxlength="120" required>
+          <label for="deck-items">Cümleler (her satıra bir cümle, en çok 30)</label><textarea id="deck-items" rows="8" required></textarea>
+          <button class="primary" type="submit">Yayımla</button>
+        </form>
+      </details>
+    </div>
+    <div id="deck-play" hidden>
+      <div class="row between"><button id="deck-back" class="link" type="button">← Desteler</button><button id="deck-review" class="link" type="button">Sonuçlar</button></div>
+      <h2 id="deck-title"></h2>
+      <div id="deck-card-wrap">
+        <div id="card" class="card" data-item=""><p id="card-count" class="muted small"></p><p id="card-text"></p><p class="hint small"><span>← Hayır</span><span>Evet →</span></p></div>
+        <div class="choose"><button id="choose-no" type="button">Hayır</button><button id="choose-skip" type="button" class="link">Geç</button><button id="choose-yes" type="button" class="primary">Evet</button></div>
+      </div>
+      <div id="deck-result" hidden><div id="result-body"></div></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<dialog id="invite-dialog">
+  <h2>Arkadaş davet et</h2>
+  <p class="muted">Her arkadaşına ayrı bağlantı gönder. Bir bağlantı tek kişi içindir ve 7 gün geçerlidir.</p>
+  <p id="invite-link" class="invite-link"></p>
+  <div class="row"><button id="invite-share" class="primary">Gönder</button><button id="invite-close">Kapat</button></div>
+</dialog>
+
+<dialog id="reset-dialog">
+  <h2>Şifre sıfırla</h2>
+  <p class="muted">Şifresini unutan üyeyi seç. Ona tek kullanımlık bir bağlantı gönder; yeni kullanıcı adı ve şifresini o seçer. Hesabı ve yazıları kalır, şifresini kimse görmez.</p>
+  <label for="reset-member" class="small">Üye</label>
+  <select id="reset-member"></select>
+  <p id="reset-empty" class="small muted" hidden>Henüz başka üye yok.</p>
+  <div class="row"><button id="reset-make" class="primary" type="button">Bağlantı oluştur</button><button id="reset-close" type="button">Kapat</button></div>
+  <div id="reset-result" hidden>
+    <p class="small muted">Yeni bağlantı oluşturmak eskisini geçersiz kılar.</p>
+    <p id="reset-link" class="invite-link"></p>
+    <button id="reset-share" class="primary" type="button">Gönder</button>
+  </div>
+</dialog>
+
+<template id="post-tpl">
+  <article class="post">
+    <header><strong class="who"></strong><span class="when muted"></span></header>
+    <p class="text"></p>
+    <details class="history" hidden><summary class="small muted"></summary><ol></ol></details>
+    <div class="actions"><button class="link reply-open">Yanıtla</button><button class="link edit-open" hidden>Fikrimi değiştirdim</button></div>
+    <div class="replies"></div>
+    <form class="reply-form" hidden><textarea rows="2" maxlength="1000" placeholder="Yanıtın" required></textarea><button class="primary" type="submit">Gönder</button></form>
+    <form class="edit-form" hidden><textarea class="edit-text" rows="3" maxlength="1000" required></textarea><input class="edit-reason" maxlength="300" placeholder="Neden değişti?" required><button class="primary" type="submit">Kaydet</button></form>
+  </article>
+</template>
+<noscript><p>töre için JavaScript gerekli.</p></noscript>
+</body>
+</html>

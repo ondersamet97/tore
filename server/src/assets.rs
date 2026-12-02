@@ -175,6 +175,19 @@ pub fn asset(path: &str) -> Response {
             "text/html; charset=utf-8",
             include_bytes!("../../local-reader/Hosted.html"),
         )),
+        "akis" => Some((
+            "text/html; charset=utf-8",
+            include_bytes!("../../web/akis.html"),
+        )),
+        "akis.js" => Some((
+            "text/javascript; charset=utf-8",
+            include_bytes!("../../web/akis.js"),
+        )),
+        "akis.css" => Some((
+            "text/css; charset=utf-8",
+            include_bytes!("../../web/akis.css"),
+        )),
+        "literata.woff" => Some(("font/woff", include_bytes!("../../web/literata.woff"))),
         "" | "index.html" => Some((
             "text/html; charset=utf-8",
             include_bytes!("../../web/index.html"),
@@ -259,7 +272,7 @@ pub fn asset(path: &str) -> Response {
                 } else {
                     "'self'".to_owned()
                 };
-                h.insert("content-security-policy",format!("default-src 'none'; script-src 'self'; style-src {style}; connect-src 'self'; img-src 'none'; font-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'").parse().unwrap());
+                h.insert("content-security-policy",format!("default-src 'none'; script-src 'self'; style-src {style}; connect-src 'self'; img-src 'none'; font-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'").parse().unwrap());
             }
             h.insert("x-content-type-options", "nosniff".parse().unwrap());
             h.insert("referrer-policy", "no-referrer".parse().unwrap());
@@ -328,5 +341,17 @@ mod tests {
         ] {
             assert_eq!(asset(p).status(), StatusCode::OK, "{p}");
         }
+    }
+
+    #[test]
+    fn the_literata_font_is_served_and_pages_allow_only_own_fonts() {
+        let font = asset("literata.woff");
+        assert_eq!(font.status(), StatusCode::OK);
+        assert_eq!(font.headers()["content-type"], "font/woff");
+        let csp = asset("akis").headers()["content-security-policy"]
+            .to_str()
+            .unwrap()
+            .to_owned();
+        assert!(csp.contains("font-src 'self';"));
     }
 }

@@ -1,0 +1,93 @@
+/* Mini akış: sitenin Sahne kimliği (Literata, gece zemin, mavi perde, güneş sarısı vurgu, kilim deseni). */
+@font-face{font-family:"Literata";src:url("/literata.woff") format("woff");font-weight:200 900;font-style:normal;font-display:swap}
+:root{color-scheme:dark;
+  --gece:#10161D;--murekkep:#17202A;--cizgi:#2A3542;--kirik-beyaz:#F1EFE9;--soluk:#9AA5B1;
+  --kobalt-koyu:#1F3F8F;--vurgu:#D3A44A;--mercan:#F08A7E;--yesil:#8FBF8A;
+  --perde:color-mix(in srgb,var(--kobalt-koyu) 74%,var(--gece));
+  --perde-soluk:color-mix(in srgb,var(--kirik-beyaz) 80%,var(--perde));
+  --perde-cizgi:color-mix(in srgb,var(--kirik-beyaz) 30%,transparent);
+  --desen:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' width='48' height='48' fill='none' stroke='%23F1EFE9' stroke-width='2.6' stroke-linecap='square'%3E%3Cpath d='M24 44V22'/%3E%3Cpath d='M24 22H12V8H20V15H16'/%3E%3Cpath d='M24 22H36V8H28V15H32'/%3E%3Cpath d='M16 44H32'/%3E%3C/svg%3E");
+  --serif:"Literata","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  font-family:var(--serif);font-size:18px;-webkit-text-size-adjust:100%}
+*{box-sizing:border-box}
+body{margin:0;background:var(--gece);color:var(--kirik-beyaz);line-height:1.55;padding-bottom:env(safe-area-inset-bottom);overflow-wrap:break-word}
+[hidden]{display:none!important}
+button,input,textarea,select{font:inherit;color:inherit}
+input,textarea{width:100%;border:0;border-bottom:1.5px solid var(--cizgi);border-radius:0;background:transparent;padding:12px 2px;font-size:18px}
+input:focus,textarea:focus{border-bottom-color:var(--vurgu);outline:none}
+textarea{resize:vertical}
+button{border:0;background:transparent;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--kirik-beyaz) 55%,transparent);border-radius:999px;min-height:46px;padding:10px 22px;cursor:pointer}
+button.primary{background:var(--vurgu);box-shadow:none;color:var(--gece);font-weight:750}
+button.link{box-shadow:none;border-radius:0;min-height:36px;padding:6px 0;color:var(--vurgu);font-size:.88rem;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+button:disabled{opacity:.5}
+:focus-visible{outline:2px solid var(--vurgu);outline-offset:3px}
+.bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 20px 10px;background:var(--gece);border-bottom:1px solid var(--cizgi)}
+.brand{font-size:34px;font-weight:700;letter-spacing:-.03em;line-height:1}
+.status{margin:0;padding:10px 20px;background:var(--murekkep);font-size:.9rem}
+.status.error{color:var(--mercan)}
+main{max-width:640px;margin:0 auto;padding:20px}
+h1{font-size:2rem;line-height:1.2;font-weight:600;margin:28px 0 12px}
+h2{margin-top:0;font-weight:600}
+.muted{color:var(--soluk)}
+.small{font-size:.85rem}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+form{display:grid;gap:10px}
+label{font-size:.85rem;color:var(--soluk)}
+#join-form{margin:18px 0}
+.compose{padding-bottom:20px}
+.compose button,.reply-form button,.edit-form button{justify-self:end}
+.post{padding:18px 0;border-top:1px solid var(--cizgi)}
+.post>header{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.who{font-weight:650}
+.when{font-size:.8rem}
+.text{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.actions{display:flex;gap:20px}
+.history{margin:4px 0}
+.history ol{margin:6px 0;padding-left:20px;font-size:.88rem;color:var(--soluk)}
+.history li{margin-bottom:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.history .reason{display:block;color:var(--vurgu);font-size:.82rem}
+.replies{margin-left:4px;border-left:1.5px solid var(--cizgi);padding-left:14px}
+.replies:empty{display:none}
+.reply{padding:8px 0;font-size:.95rem}
+.reply p{margin:2px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.reply-form,.edit-form{margin-top:8px}
+.empty{padding:30px 0;color:var(--soluk);text-align:center}
+dialog{background:var(--murekkep);color:var(--kirik-beyaz);border:0;border-top:2px solid var(--vurgu);border-radius:0;padding:24px;width:min(480px,calc(100vw - 28px))}
+dialog::backdrop{background:#000a}
+.invite-link{overflow-wrap:anywhere;border-left:2px solid var(--vurgu);padding:8px 12px;font-size:.85rem}
+.row{display:flex;gap:10px;align-items:center}
+.key-login{margin-top:40px}.key-login form{margin-top:12px}
+.tabs{display:flex;gap:22px;margin:0 0 18px;border-bottom:1px solid var(--cizgi)}
+.tabs button{box-shadow:none;border-radius:0;border-bottom:2px solid transparent;color:var(--soluk);padding:10px 0;min-height:44px}
+.tabs button[aria-selected=true]{color:var(--kirik-beyaz);border-bottom-color:var(--vurgu)}
+.between{justify-content:space-between;align-items:center}
+.check{display:flex;gap:8px;align-items:center;font-size:.9rem}.check input{width:auto}
+.eyebrow{margin:0 0 8px;color:var(--vurgu);font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+/* Günün sorusu: sitenin mavi perdesi, arkada soluk kilim deseni. */
+.post.pinned{position:relative;isolation:isolate;margin:0 -20px 22px;padding:26px 20px 18px;border:0;background:var(--perde);color:var(--kirik-beyaz)}
+.post.pinned::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--desen) 0 0/72px 72px;opacity:.035}
+.post.pinned .text{font-size:1.45rem;line-height:1.3;font-weight:600;margin:4px 0 10px}
+.post.pinned .muted{color:var(--perde-soluk)}
+.post.pinned .eyebrow{color:var(--vurgu)}
+.deck-row{display:flex;justify-content:space-between;align-items:center;width:100%;padding:16px 0;text-align:left;box-shadow:none;border-radius:0;border-top:1px solid var(--cizgi)}
+.new-deck{margin-top:24px}.new-deck form{margin-top:12px}
+/* Seçim kartı: kaydırılan tek nesne; kutu yerine mavi perde bloğu. */
+.card{position:relative;isolation:isolate;margin:18px -20px;padding:30px 20px;min-height:240px;display:flex;flex-direction:column;justify-content:space-between;background:var(--perde);border-top:2px solid var(--perde-cizgi);touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:transform .25s ease,opacity .25s ease,border-color .2s;cursor:grab}
+.card::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--desen) 0 0/72px 72px;opacity:.03}
+.card .muted{color:var(--perde-soluk)}
+.card.dragging{transition:none}
+.card[data-lean=yes]{border-top-color:var(--yesil)}.card[data-lean=no]{border-top-color:var(--mercan)}
+.card.gone-right{transform:translateX(120%) rotate(8deg);opacity:0}.card.gone-left{transform:translateX(-120%) rotate(-8deg);opacity:0}
+#card-text{font-size:1.5rem;line-height:1.3;font-weight:600;margin:10px 0}
+.hint{display:flex;justify-content:space-between;margin:0}
+.choose{display:grid;grid-template-columns:1fr auto 1fr;gap:12px}
+.choose button:not(.link){min-height:54px}
+#result-body h3{margin:22px 0 8px;font-size:1rem;color:var(--vurgu)}
+#result-body p{margin:0 0 10px}
+.choices{list-style:none;padding:0;margin:0}
+.choices li{display:grid;gap:4px;padding:12px 0;border-top:1px solid var(--cizgi)}
+.choices .row button{min-height:36px;padding:6px 16px}
+.choices button.chosen{background:var(--vurgu);box-shadow:none;color:var(--gece);font-weight:700}
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
+select{width:100%;min-height:46px;margin:6px 0 14px;padding:8px 2px;border:0;border-bottom:1.5px solid var(--cizgi);border-radius:0;background:var(--murekkep);font-size:18px}
+#reset-result{margin-top:16px}

@@ -22,7 +22,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version 0.19.0" src="https://img.shields.io/badge/version-0.19.0-2b4eff">
+  <img alt="Version 0.20.0" src="https://img.shields.io/badge/version-0.20.0-2b4eff">
   <img alt="Status: preview" src="https://img.shields.io/badge/status-preview-0f1115">
   <img alt="Licence: AGPL-3.0" src="https://img.shields.io/badge/licence-AGPL--3.0-0f1115">
   <img alt="Platform: macOS" src="https://img.shields.io/badge/platform-macOS-0f1115">
@@ -47,7 +47,12 @@
   <img src="docs/images/record.png" alt="Waiting for you: an AI suggestion pending review shown with its exact source quote, and a proposal from a connected AI tool, each accepted one at a time" width="760">
 </p>
 
-## What is in 0.19.0
+## What is in 0.20.0
+
+### New in 0.20.0
+
+- **The shared network on your phone.** For the invite-only trial: one screen with a pinned question of the day, posts, and yes/no decks you swipe. Members see only the group's percentages, never who chose what; the person who runs the network can see choices in the server's records, and the sign-up page says so. You sign in with a username and password; if you forget the password, the founder sends you a one-time link and nobody sees any password.
+- **Literata on every page**, served by töre itself, and a skip link on every page.
 
 ### New in 0.19.0
 
@@ -148,7 +153,7 @@ The launcher opens a loopback URL that carries a local access token. Keep that U
 
 ### Without building (macOS)
 
-`scripts/package-macos.sh` produces two files that need no Rust, Node.js or Python on the computer that runs them: `tore-server`, one binary for Apple Silicon and Intel with the interface inside it, and `tore-mcp-darwin.mcpb`, an MCP bundle with the same binary. When a release carries them, they are on the [releases page](https://github.com/ondersamet97/tore/releases).
+`scripts/package-macos.sh` produces two files that need no Rust, Node.js or Python on the computer that runs them: `tore-server`, one binary for Apple Silicon and Intel with the interface inside it, and `tore-mcp.mcpb`, an MCP bundle with the same binary. When a release carries them, they are on the [releases page](https://github.com/ondersamet97/tore/releases).
 
 ```sh
 chmod +x tore-server

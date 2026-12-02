@@ -52,7 +52,7 @@ cat > "$P/manifest.json" <<JSON
   "compatibility": { "platforms": ["darwin"] }
 }
 JSON
-( cd "$P" && rm -f "$OUT/tore-mcp-darwin.mcpb" && zip -q -r -X "$OUT/tore-mcp-darwin.mcpb" manifest.json LICENSE server )
-shasum -a 256 "$OUT/tore-mcp-darwin.mcpb" | tee "$OUT/tore-mcp-darwin.mcpb.sha256"
+( cd "$P" && rm -f "$OUT/tore-mcp.mcpb" && zip -q -r -X "$OUT/tore-mcp.mcpb" manifest.json LICENSE server )
+shasum -a 256 "$OUT/tore-mcp.mcpb" | tee "$OUT/tore-mcp.mcpb.sha256"
 ls -la "$OUT" | grep -v target
 echo "sürüm $VER"

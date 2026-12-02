@@ -12,7 +12,8 @@ const currentMember=()=>state.snapshot?.me.id||state.identity?.id;
 let bootstrapInvite='';try{bootstrapInvite=sessionStorage.getItem('tore-bootstrap-invite')||'';}catch(_){}
 const invite = new URLSearchParams(location.hash.slice(1)).get('davet') || bootstrapInvite;
 $('register-invite').value = invite;
-if (invite) history.replaceState(null, '', location.pathname + location.search);
+// Keep the invite for this tab, so a reload before registering does not lose it.
+if (invite) { try{sessionStorage.setItem('tore-bootstrap-invite',invite);}catch(_){} history.replaceState(null, '', location.pathname + location.search); }
 function node(tag, text, cls) { const el = document.createElement(tag); if (text !== undefined) el.textContent = text; if (cls) el.className = cls; return el; }
 function button(text, fn, cls) { const b = node('button', text, cls); b.type = 'button'; b.addEventListener('click', fn); return b; }
 function date(value) { return new Date(value).toLocaleString('tr-TR', { dateStyle: 'medium', timeStyle: 'short' }); }

@@ -1,5 +1,18 @@
 # Change log
 
+## 0.20.0 — The shared network on one phone screen, Literata on every page (2026-12-02)
+
+- **`tore-server ag` starts the shared network on its own.** No private archive, no local token and no private routes; off loopback it still requires an explicit HTTPS origin and TLS files.
+- **A one-screen feed for a phone.** The shared network's home page `/` is now a single screen in the site's look; the full app stays at `/ag`.
+- **Username and password.** The account key is derived on the phone from the username and password, so the same account opens on any device and the browser can save it. The server still sees only signatures. The key no longer depends on the server's address, so an account survives a move.
+- **A display name at sign-up**: a real name or a nickname.
+- **Question of the day and yes/no decks.** The founder can pin a post as the question of the day and write decks of up to 30 statements; members swipe yes or no. Choices are signed and can be changed, and the earlier choice is kept. Members see only the group's percentages, from five answers on; the number of answers is not sent and no other member is named. The person who runs the network can see in the server's records who chose what, and the sign-up page says so.
+- **The founder can reset a forgotten password.** The founder makes a one-time link that carries the private half of a new recovery key; the member picks a new username and password and keeps the same account, posts and choices. Nobody sees any password. A link works once, and a new link replaces the old one.
+- **Fixes.** An invite survives a reload before sign-up; expired invites no longer count towards the limit of 100; signed events sent over HTTPS with HTTP/2 are no longer refused for a server-name mismatch.
+- **The MCP bundle is named `tore-mcp.mcpb`.**
+- **Literata on every page.** The notebook's pages now use Literata (SIL Open Font License 1.1), the font the shared feed already uses. töre serves it itself as `/literata.woff`; no font is fetched from elsewhere.
+- **"İçeriğe geç" on every page.** The home, Sources, Assistant and Video pages gain the hidden skip link the other pages already had: it appears when you press Tab and takes you past the menu straight to the page's content.
+
 ## 0.19.0 — The three voices as data, a basis for every proposal, a package that needs no build (2026-11-28)
 
 - **The three voices as structured data.** `tore_get_topic` and `tore_get_shared_context` return their records as MCP `structuredContent` (schema `tore.context/1`) next to the unchanged text: id, kind, `voice` (`person`, `ai_suggestion`, and `source` for a quoted source), status, priority, origin, text and, where the text has them, revision and source. The four read-only tools declare an `outputSchema`. The structure never says more than the text: no unreviewed AI proposal, no rejected, superseded or trashed record, no later revision of a shared record. Fields, version rule and limits: `docs/MCP-STRUCTURED-OUTPUT.md`.
