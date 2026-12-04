@@ -1,11 +1,11 @@
 <h1 align="center">töre</h1>
 
-<p align="center"><strong>Find reliable sources while you create.</strong></p>
+<p align="center"><strong>An auditable medium.</strong></p>
 
 <p align="center">
-  Use töre as a reliable assistant. Every piece of information from töre comes with its source,<br>
-  its quote and its objection status.<br>
-  <em>Planned: an invite-only trial for people who create content in Turkish starts on 15 December 2026.</em>
+  töre is building a memory for AI that is protected against disinformation. Every piece of information<br>
+  comes with its source, its quote, who approved it and its objection status.<br>
+  <em>Planned: a closed, invite-only trial starts on 8 December 2026, with Turkish speakers first; results are published on 15 December.</em>
 </p>
 
 <p align="center">
