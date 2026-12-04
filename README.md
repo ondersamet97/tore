@@ -1,10 +1,10 @@
 <h1 align="center">töre</h1>
 
-<p align="center"><strong>An auditable medium.</strong></p>
+<p align="center"><strong>An auditable assistant for your AI.</strong></p>
 
 <p align="center">
-  töre is building a memory for AI that is protected against disinformation. Every piece of information<br>
-  comes with its source, its quote, who approved it and its objection status.<br>
+  Every piece of information in töre comes with its source, its quote, who approved it<br>
+  and its objection status.<br>
   <em>Planned: a closed, invite-only trial starts on 8 December 2026, with Turkish speakers first; results are published on 15 December.</em>
 </p>
 
