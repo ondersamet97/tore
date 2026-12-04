@@ -30,7 +30,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/topic.png" alt="The töre topic desk in English: the topic list on the left, a topic with its current decision and opinion in the centre, and the source excerpt of the selected opinion on the right" width="860">
+  <img src="docs/images/site-home.png" alt="The töre website: the slogan An auditable medium on a blue panel, and a synthetic example in which an AI app asks töre a question and receives a record with its information, quote, source, approval and objection status" width="860">
 </p>
 
 > **Preview, not a finished product.** The interface is in English and Turkish, though some server-generated text, such as the thinker catalogue, is still Turkish only. It has been tested on macOS only. There is no installer: you build it from source, or run the macOS package described under Quick start, which is not notarized by Apple. Every screenshot here uses a synthetic example, not anyone's real notes.
@@ -44,7 +44,7 @@
 | **3. Continue with context** | When you return to a topic, choose the reviewed context to carry forward and paste it into the AI tool of your choice. Nothing goes anywhere unless you send it. |
 
 <p align="center">
-  <img src="docs/images/record.png" alt="Waiting for you: an AI suggestion pending review shown with its exact source quote, and a proposal from a connected AI tool, each accepted one at a time" width="760">
+  <img src="docs/images/site-record.png" alt="The same question asked twice, a synthetic example: an AI answer with no source that is wrong, and the töre record with the correct information, the quote, a link to the source, the approval and the objection status" width="760">
 </p>
 
 ## What is in 0.20.0
@@ -119,10 +119,6 @@ A reader-facing page (**My map**, `/harita`) that arranges records you already h
 An editorial catalogue of eight thinkers (Gökalp, Hegel, Ibn Khaldun, Gellner, Weber, Hobbes, Fichte, Schmitt) with their works, ideas, criticisms and stated limits. You link your own records to a thinker yourself, with an optional note.
 
 töre does not score your affinity, rank you or infer an identity. Linking and unlinking both need your explicit confirmation.
-
-<p align="center">
-  <img src="docs/images/thinkers.png" alt="The thinkers page with one thinker opened and a notebook record linked to it by the user" width="760">
-</p>
 
 ### Connected AI tool: no copy-paste
 
