@@ -30,7 +30,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/site-home.png" alt="The töre website: the slogan An auditable medium on a blue panel, and a synthetic example in which an AI app asks töre a question and receives a record with its information, quote, source, approval and objection status" width="860">
+  <img src="docs/images/phone-feed.png" alt="The töre closed-trial feed on a phone, Turkish interface, synthetic example: the pinned question of the day with two replies; a yes/no statement card; and the results page, which shows only the group's percentages" width="860">
 </p>
 
 > **Preview, not a finished product.** The interface is in English and Turkish, though some server-generated text, such as the thinker catalogue, is still Turkish only. It has been tested on macOS only. There is no installer: you build it from source, or run the macOS package described under Quick start, which is not notarized by Apple. Every screenshot here uses a synthetic example, not anyone's real notes.
@@ -44,7 +44,7 @@
 | **3. Continue with context** | When you return to a topic, choose the reviewed context to carry forward and paste it into the AI tool of your choice. Nothing goes anywhere unless you send it. |
 
 <p align="center">
-  <img src="docs/images/site-record.png" alt="The same question asked twice, a synthetic example: an AI answer with no source that is wrong, and the töre record with the correct information, the quote, a link to the source, the approval and the objection status" width="760">
+  <img src="docs/images/phone-join.png" alt="Synthetic example on a phone: the invite sign-up screen, which says what the trial is, and a post whose earlier version and the reason for the change stay visible" width="580">
 </p>
 
 ## What is in 0.20.0
