@@ -6,7 +6,7 @@
 - Manual continuation does not read a third-party chat or verify the model that produced a pasted reply. Destination and model labels are user declarations.
 - Malformed structured replies are retained for correction. Parsing alone does not establish truth. Source references still need validation.
 - Context selection is narrow. Excluded, historical, draft or unreviewed material is not automatically shared. Inspect the complete preview before copying.
-- Source archives and record backups are different scopes. Keep the original conversation archive; a record backup is not a full backup of every Töre store.
+- Source archives and record backups are different scopes. Keep the original conversation archive; a record backup is not a full backup of every töre store.
 - Legacy opinion cards remain available. Migration preserves endorsement but leaves unknown currency/priority unknown. It is not an automatic update of personal ideology.
 - Existing ChatGPT sign-in and OpenRouter code has simulated/contract coverage; no new live account or paid-model verification is claimed. The topic flow needs neither.
 - The older local-model implementation is disabled. This preview does not run, download or benchmark local models.

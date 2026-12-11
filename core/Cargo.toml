@@ -4,7 +4,7 @@ version = "0.7.0"
 edition = "2024"
 publish = false
 license = "AGPL-3.0-only"
-description = "Töre'nin deterministik yayın, takip ve kullanıcı yazımı karşılaştırma doğrulamaları"
+description = "töre'nin deterministik yayın, takip ve kullanıcı yazımı karşılaştırma doğrulamaları"
 
 [lib]
 crate-type = ["cdylib", "rlib"]

@@ -1,4 +1,4 @@
-# Töre 0.3.0 frontend sözleşmesi
+# töre 0.3.0 frontend sözleşmesi
 
 `index.html`, `style.css`, `app.js`, `identity.js` ve `reader.js` aynı yerel origin'den sunulur. Vendor dosyaları `/vendor/marked-18.2.0.js` ve `/vendor/dompurify-3.4.17.js` adreslerindedir. Başka origin'den script, stil, yazı tipi veya görsel alınmaz. Markdown okuyucusu 0.2.0'ın ayrıştırıcı ve temizleme kurallarını korur; özgün arşiv dosyalarını açmaz/değiştirmez.
 

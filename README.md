@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/images/banner.png" alt="töre: an auditable assistant for your AI" width="100%"></p>
+<p align="center"><img src="docs/images/banner.png" alt="töre: an auditable medium for your AI" width="100%"></p>
 
 <p align="center">
   <a href="https://ondersamet97.github.io/en/"><b>Website</b></a> ·
@@ -11,11 +11,11 @@
 <p align="center">
   <img alt="version 0.20.0" src="https://img.shields.io/badge/version-0.20.0-EBAA2D?labelColor=0E1D38">
   <img alt="status: preview" src="https://img.shields.io/badge/status-preview-3ACED7?labelColor=0E1D38">
-  <img alt="licence: AGPL-3.0" src="https://img.shields.io/badge/licence-AGPL--3.0-F5F1E8?labelColor=0E1D38">
+  <img alt="licence: AGPL-3.0-only" src="https://img.shields.io/badge/licence-AGPL--3.0--only-F5F1E8?labelColor=0E1D38">
   <img alt="runs locally on macOS" src="https://img.shields.io/badge/runs-locally%20·%20macOS-3EC87D?labelColor=0E1D38">
 </p>
 
-**töre** (Turkish for "customary law") is a memory for AI that is protected against disinformation. Every piece of information comes with its source, its quote, who approved it and whether anyone disputes it. töre does not promise that information is always right. It promises that you can check it.
+**töre** (Turkish for "customary law") is an auditable medium for your AI: a memory protected against disinformation. Every piece of information comes with its source, its quote, who approved it and whether anyone disputes it. töre does not promise that information is always right. It promises that you can check it.
 
 <table><tr>
 <td><img src="docs/images/kart-kaynak.png" alt="source: every claim links to where it came from" width="100%"></td>
@@ -33,6 +33,8 @@ A closed, invite-only, free trial has been running since 8 December 2026, with T
 - **töre MCP (preview).** A connected AI tool reads only the topics you opened and leaves proposals in an inbox. A proposal without a quote and a source is refused. [docs/MCP.md](docs/MCP.md)
 - **An open record format,** `tore.context/1`. [docs/MCP-STRUCTURED-OUTPUT.md](docs/MCP-STRUCTURED-OUTPUT.md)
 - **[töre for Claude Code](https://github.com/ondersamet97/tore-claude-plugin).** Continue from a topic and leave proposals.
+
+Release `0.20.0` packages `tore-server 0.20.0`, `tore-core 0.7.0`, and `tore-local-reader 0.16.0`; internal components bump versions only when their own contract changes.
 
 ## Principles
 
@@ -84,7 +86,7 @@ töre is a single-user preview: no cloud sync, no hosted service. Records are st
 
 ## Licence
 
-Code: [AGPL-3.0-only](LICENSE), with a [commercial licence](COMMERCIAL-LICENSE.md) for closed products. Shared information: CC BY-NC 4.0. Third-party licences: [NOTICE.md](NOTICE.md).
+Code: [AGPL-3.0-only](LICENSE), with a [commercial licence](COMMERCIAL-LICENSE.md) for closed products. Shared information: CC BY-NC 4.0, with a commercial licence for organisations. Research preprints: CC BY 4.0. Third-party licences: [NOTICE.md](NOTICE.md).
 
 ## Contact
 

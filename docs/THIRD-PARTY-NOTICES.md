@@ -1,12 +1,12 @@
 # Third-party notice inventory for the 0.11 preview preparation
 
-Reviewed on 2026-11-15. This document records dependency declarations and retained notices. It does not change the license of Töre or any dependency. Original töre code uses the existing `LICENSE` (AGPL-3.0-only).
+Reviewed on 2026-11-15. This document records dependency declarations and retained notices. It does not change the license of töre or any dependency. Original töre code uses the existing `LICENSE` (AGPL-3.0-only).
 
 ## Scope and evidence
 
 | Input | Result |
 | --- | --- |
-| `server/Cargo.lock` | 216 packages including two local Töre packages; 214 registry packages. |
+| `server/Cargo.lock` | 216 packages including two local töre packages; 214 registry packages. |
 | `core/Cargo.lock` | 50 packages including the local core; all 49 registry packages already occur in the server set. |
 | Host `cargo tree --locked --offline -e normal,build` | 157 unique registry packages in the audited macOS build graph. This is not a bill of materials for every target. |
 | `local-reader/package-lock.json` | 48 installed npm build/test packages. Its entries omit license fields; local package manifests supplied the declared licenses. |

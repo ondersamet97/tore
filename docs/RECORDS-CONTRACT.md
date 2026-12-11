@@ -1,4 +1,4 @@
-# Töre 0.11 yerel konu sözleşmesi
+# töre 0.11 yerel konu sözleşmesi
 
 Bütün işlemler mevcut token/Host/Origin korumalı `POST /api/private/tore/<işlem>` yolunda JSON alır. Ağ çağrısı ve yerel model çalıştırma yoktur. Veriler `records-v1.json`, kilit `records.lock`, geri alma görüntüleri `records-backups/<UUID>.json` içinde tutulur. Eski `opinions-v1.json` değişmez.
 
@@ -89,7 +89,7 @@ Toplu uygulama bir kez yedek alır ve bütün planı tek atomik kayıt olarak ya
 
 `records-list` ve `records-topic`, ek olarak `conversationLinks` döndürür. Bağlantının alanları: `{id,topicId,conversationId,title,provider,sourceCreatedAt,sourceUpdatedAt,lastUserSource,classificationReason,warning,candidateIds,linkedAt}`. `lastUserSource` varsa mevcut `Source` biçiminde ve özgün görünür kullanıcı mesajının en fazla 1500 karakterlik **birebir** kesitidir. Asıl mesajın kimliği ve zamanı korunur. `sourceCreatedAt` / `sourceUpdatedAt` kaynakta bulunmuyorsa `null` kalır; `linkedAt` bunların yerine geçmez. Kaynak tam konuşma olarak özgün kasada kalır.
 
-Gruplama model çıkarımı değildir: önce başlıktaki proje/konu sözcükleri, başlık belirsiz veya yalnız araç adıysa görünür kullanıcı mesajlarının ilk üçü ve son sekizinden sınırlı kesitler kullanılır. Asistan metni sınıflandırmaya katılmaz. Birden çok belirgin proje veya belirsiz eşleme `Diğer konuşmalar` altında tutulur. Başlığa/metne göre sınıflandırma yanılabilir; gerekçesi her bağlantıda gösterilir. Töre gibi kısa adlarda kelime sınırı gözetilir; `store` veya `restore`, Töre sayılmaz.
+Gruplama model çıkarımı değildir: önce başlıktaki proje/konu sözcükleri, başlık belirsiz veya yalnız araç adıysa görünür kullanıcı mesajlarının ilk üçü ve son sekizinden sınırlı kesitler kullanılır. Asistan metni sınıflandırmaya katılmaz. Birden çok belirgin proje veya belirsiz eşleme `Diğer konuşmalar` altında tutulur. Başlığa/metne göre sınıflandırma yanılabilir; gerekçesi her bağlantıda gösterilir. töre gibi kısa adlarda kelime sınırı gözetilir; `store` veya `restore`, töre sayılmaz.
 
 Seçili kaynak dalı varsa yalnız o dal izlenir. Dal seçilmemiş tek yapraklı konuşmada tek yol kullanılabilir. Birden çok yaprak varsa son dal tahmin edilmez: bağlantı korunur, aday ve son kullanıcı alıntısı çıkarılmaz, `warning` alanı açıklama taşır. Ortam/AGENTS talimatları ve gizli düşünme evreleri kullanıcı ifadesi olarak alınmaz. Yapılandırılmış kullanıcı soru yanıtlarında yalnız özgün kaynağın birebir alt dizgesi olan cevap kullanılabilir; kaçış dizilerini çözerek yeni bir alıntı üretilmez.
 
